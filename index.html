@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notepad To-Do List</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.json" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-content">
+          <h1>Notepad To-Do List</h1>
+          <div class="header-controls">
+            <button id="focus-mode-btn" title="Focus Mode">
+              <i class="fas fa-crosshairs"></i>
+            </button>
+            <button id="settings-btn" title="Settings">
+              <i class="fas fa-cog"></i>
+            </button>
+            <div class="theme-toggle">
+              <button id="theme-btn"><i class="fas fa-moon"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="keyboard-shortcuts-hint">
+          <span>Press '?' for keyboard shortcuts</span>
+        </div>
+      </header>
+
+      <div class="app-content">
+        <div class="sidebar">
+          <section class="categories-section">
+            <h2>CATEGORIES</h2>
+            <ul class="category-list" id="category-list">
+              <li class="active" data-category="all">All Tasks</li>
+              <li class="work" data-category="work">Work</li>
+              <li class="personal" data-category="personal">Personal</li>
+              <li class="shopping" data-category="shopping">Shopping</li>
+            </ul>
+            <div class="add-category">
+              <input type="text" placeholder="Add Category" id="new-category" />
+              <button id="add-category-btn"><i class="fas fa-plus"></i></button>
+            </div>
+          </section>
+
+          <section class="tags-section">
+            <h2>TAGS</h2>
+            <div class="tags-container" id="tags-container">
+              <span class="tag" data-tag="urgent">Urgent</span>
+              <span class="tag" data-tag="important">Important</span>
+              <span class="tag" data-tag="home">Home</span>
+            </div>
+            <div class="add-tag">
+              <input type="text" placeholder="Add Tag" id="new-tag" />
+              <button id="add-tag-btn"><i class="fas fa-plus"></i></button>
+            </div>
+          </section>
+
+          <section class="stats-section">
+            <h2>STATISTICS</h2>
+            <div class="stats-chart">
+              <div class="chart-bar">
+                <div class="chart-label">Completed</div>
+                <div class="chart-progress">
+                  <div class="chart-fill" id="completed-chart"></div>
+                </div>
+                <div class="chart-value" id="completed-percent">0%</div>
+              </div>
+              <div class="chart-bar">
+                <div class="chart-label">In Progress</div>
+                <div class="chart-progress">
+                  <div class="chart-fill" id="progress-chart"></div>
+                </div>
+                <div class="chart-value" id="progress-percent">0%</div>
+              </div>
+              <div class="chart-bar">
+                <div class="chart-label">Pending</div>
+                <div class="chart-progress">
+                  <div class="chart-fill" id="pending-chart"></div>
+                </div>
+                <div class="chart-value" id="pending-percent">0%</div>
+              </div>
+            </div>
+            <div class="productivity-stats">
+              <div class="stat-item">
+                <div class="stat-value" id="total-tasks">0</div>
+                <div class="stat-label">Total Tasks</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="completed-tasks">0</div>
+                <div class="stat-label">Completed</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="pending-tasks">0</div>
+                <div class="stat-label">Pending</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="main-content">
+          <div class="view-tabs">
+            <button class="tab-button active" data-view="list">
+              <i class="fas fa-list"></i> List View
+            </button>
+            <button class="tab-button" data-view="calendar">
+              <i class="fas fa-calendar-alt"></i> Calendar View
+            </button>
+            <button class="tab-button" data-view="stats">
+              <i class="fas fa-chart-bar"></i> Statistics
+            </button>
+          </div>
+
+          <div class="view-content">
+            <!-- List View -->
+            <div class="view-pane active" id="list-view">
+              <section class="tasks-section">
+                <div class="controls">
+                  <div class="search-box">
+                    <input
+                      type="text"
+                      placeholder="Search tasks..."
+                      id="search-input"
+                    />
+                    <i class="fas fa-search"></i>
+                  </div>
+                  <div class="sort-filter">
+                    <select id="sort-select">
+                      <option value="date-added">Date Added</option>
+                      <option value="due-date">Due Date</option>
+                      <option value="priority">Priority</option>
+                      <option value="category">Category</option>
+                    </select>
+                    <select id="filter-tag">
+                      <option value="all">All Tags</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="task-input">
+                  <input
+                    type="text"
+                    placeholder="Add a new task..."
+                    id="new-task"
+                  />
+                  <select id="task-category">
+                    <option value="work">Work</option>
+                    <option value="personal">Personal</option>
+                    <option value="shopping">Shopping</option>
+                  </select>
+                  <select id="task-priority">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                  <input type="date" id="task-due-date" />
+                  <select id="task-recurrence">
+                    <option value="none">No Repeat</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                  </select>
+                  <div class="tag-selector">
+                    <button id="tag-selector-btn">
+                      <i class="fas fa-tags"></i>
+                    </button>
+                    <div class="tag-options" id="tag-options">
+                      <!-- Tags will be populated here -->
+                    </div>
+                  </div>
+                  <label class="file-upload" for="task-attachment">
+                    <i class="fas fa-paperclip"></i>
+                  </label>
+                  <input
+                    type="file"
+                    id="task-attachment"
+                    style="display: none"
+                  />
+                  <button id="add-task-btn">
+                    <i class="fas fa-plus"></i> Add
+                  </button>
+                </div>
+
+                <ul class="task-list" id="task-list">
+                  <!-- Tasks will be added here dynamically -->
+                </ul>
+              </section>
+            </div>
+
+            <!-- Calendar View -->
+            <div class="view-pane" id="calendar-view">
+              <div class="calendar-header">
+                <button id="prev-month">
+                  <i class="fas fa-chevron-left"></i>
+                </button>
+                <h3 id="calendar-month-year">October 2023</h3>
+                <button id="next-month">
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+              <div class="calendar">
+                <div class="calendar-weekdays">
+                  <div>Sun</div>
+                  <div>Mon</div>
+                  <div>Tue</div>
+                  <div>Wed</div>
+                  <div>Thu</div>
+                  <div>Fri</div>
+                  <div>Sat</div>
+                </div>
+                <div class="calendar-days" id="calendar-days">
+                  <!-- Calendar days will be populated here -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Statistics View -->
+            <div class="view-pane" id="stats-view">
+              <div class="stats-container">
+                <div class="stat-card">
+                  <h3>Productivity Overview</h3>
+                  <div class="chart-container">
+                    <canvas id="productivity-chart"></canvas>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <h3>Task Distribution</h3>
+                  <div class="chart-container">
+                    <canvas id="category-chart"></canvas>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <h3>Completion Rate</h3>
+                  <div class="completion-rate">
+                    <div class="completion-circle">
+                      <div class="circle-bg"></div>
+                      <div
+                        class="circle-progress"
+                        id="completion-progress"
+                      ></div>
+                      <div class="circle-text" id="completion-text">0%</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="export-import">
+            <button id="export-btn">
+              <i class="fas fa-download"></i> Export
+            </button>
+            <button id="import-btn">
+              <i class="fas fa-upload"></i> Import
+            </button>
+            <input
+              type="file"
+              id="import-file"
+              accept=".json"
+              style="display: none"
+            />
+            <button id="share-btn">
+              <i class="fas fa-share-alt"></i> Share
+            </button>
+            <button id="cloud-save-btn">
+              <i class="fas fa-cloud-upload-alt"></i> Save to Cloud
+            </button>
+            <button id="trash-btn"><i class="fas fa-trash"></i> Trash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal untuk berbagi daftar tugas -->
+    <div id="share-modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>Share Your To-Do List</h3>
+        <p>Copy the link below to share your to-do list with others:</p>
+        <div class="share-link">
+          <input type="text" id="share-link-input" readonly />
+          <button id="copy-link-btn">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal untuk pengaturan -->
+    <div id="settings-modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>Settings</h3>
+        <div class="settings-tabs">
+          <button class="settings-tab active" data-tab="appearance">
+            Appearance
+          </button>
+          <button class="settings-tab" data-tab="notifications">
+            Notifications
+          </button>
+          <button class="settings-tab" data-tab="backup">Backup</button>
+        </div>
+        <div class="settings-content">
+          <div class="settings-pane active" id="appearance-pane">
+            <div class="setting-item">
+              <label for="theme-select">Theme:</label>
+              <select id="theme-select">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="auto">Auto (System)</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label for="font-size">Font Size:</label>
+              <select id="font-size">
+                <option value="small">Small</option>
+                <option value="medium" selected>Medium</option>
+                <option value="large">Large</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label for="accent-color">Accent Color:</label>
+              <input type="color" id="accent-color" value="#3498db" />
+            </div>
+            <div class="setting-item">
+              <label for="density">Density:</label>
+              <select id="density">
+                <option value="comfortable">Comfortable</option>
+                <option value="compact" selected>Compact</option>
+                <option value="spacious">Spacious</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-pane" id="notifications-pane">
+            <div class="setting-item">
+              <label>
+                <input type="checkbox" id="enable-notifications" checked />
+                Enable Notifications
+              </label>
+            </div>
+            <div class="setting-item">
+              <label for="reminder-time">Reminder Time:</label>
+              <select id="reminder-time">
+                <option value="15">15 minutes before</option>
+                <option value="30" selected>30 minutes before</option>
+                <option value="60">1 hour before</option>
+                <option value="1440">1 day before</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label>
+                <input type="checkbox" id="daily-digest" checked />
+                Daily Digest
+              </label>
+            </div>
+            <div class="setting-item">
+              <label>
+                <input type="checkbox" id="weekly-report" />
+                Weekly Report
+              </label>
+            </div>
+          </div>
+          <div class="settings-pane" id="backup-pane">
+            <div class="setting-item">
+              <label>
+                <input type="checkbox" id="auto-backup" />
+                Auto Backup to Cloud
+              </label>
+            </div>
+            <div class="setting-item">
+              <label for="backup-frequency">Backup Frequency:</label>
+              <select id="backup-frequency">
+                <option value="daily">Daily</option>
+                <option value="weekly" selected>Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <button id="backup-now-btn">Backup Now</button>
+            </div>
+            <div class="setting-item">
+              <button id="restore-backup-btn">Restore from Backup</button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-actions">
+          <button id="save-settings">Save Settings</button>
+          <button id="reset-settings">Reset to Defaults</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal untuk trash -->
+    <div id="trash-modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>Trash</h3>
+        <p>Deleted tasks will be kept here for 30 days.</p>
+        <div class="trash-actions">
+          <button id="empty-trash-btn">Empty Trash</button>
+          <button id="restore-all-btn">Restore All</button>
+        </div>
+        <ul class="trash-list" id="trash-list">
+          <!-- Deleted tasks will be shown here -->
+        </ul>
+      </div>
+    </div>
+
+    <!-- Modal untuk keyboard shortcuts -->
+    <div id="shortcuts-modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>Keyboard Shortcuts</h3>
+        <div class="shortcuts-list">
+          <div class="shortcut-item">
+            <span class="shortcut-key">A</span>
+            <span class="shortcut-description">Add new task</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key">/</span>
+            <span class="shortcut-description">Focus search</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key">F</span>
+            <span class="shortcut-description">Toggle focus mode</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key">?</span>
+            <span class="shortcut-description">Show this help</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key">ESC</span>
+            <span class="shortcut-description">Close modal/cancel</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key">Ctrl+S</span>
+            <span class="shortcut-description">Save to cloud</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtask panel -->
+    <div id="subtask-panel" class="subtask-panel">
+      <div class="subtask-header">
+        <h4 id="subtask-title">Subtasks</h4>
+        <button id="close-subtask-panel"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="subtask-content">
+        <div class="subtask-input">
+          <input type="text" placeholder="Add a subtask..." id="new-subtask" />
+          <button id="add-subtask-btn"><i class="fas fa-plus"></i></button>
+        </div>
+        <ul class="subtask-list" id="subtask-list">
+          <!-- Subtasks will be added here -->
+        </ul>
+      </div>
+    </div>
+
+    <!-- Notification container -->
+    <div id="notification-container" class="notification-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
